@@ -227,3 +227,12 @@ main { max-width: 1440px; margin: 0 auto; padding: 20px; }
   .vs { text-align: center; }
   .brand h1 { font-size: 1.05rem; }
 }
+
+/* narrow-screen table overflow fixes */
+#detailBody table { display: block; overflow-x: auto; }
+#damagePreview { overflow-x: auto; }
+.damage-table { min-width: 540px; }
+@media (max-width: 640px) {
+  header { padding: 8px 12px; }
+  .meta-line { display: none; }
+}

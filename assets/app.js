@@ -43,6 +43,7 @@ function showTab(name) {
     $(`#tab-${panel}`).hidden = panel !== name;
   }
   history.replaceState(null, '', `#${name}`);
+  window.scrollTo({ top: 0 });
 }
 $$('.tabs [data-tab]').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
 
