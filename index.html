@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポケモンチャンピオンズ能力図鑑 | レギュレーションM-D</title>
+<meta name="description" content="ポケモンチャンピオンズ（レギュレーションM-D）のポケモン能力図鑑。検索・絞り込み・比較と、性格・能力ポイント・特性・持ち物・技を設定できる対戦シミュレーション。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>ポケモンチャンピオンズ能力図鑑</h1>
+        <p id="metaLine">レギュレーションM-D</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="表示切替">
+      <button role="tab" data-tab="dex" aria-selected="true">図鑑</button>
+      <button role="tab" data-tab="battle" aria-selected="false">対戦シミュレーション</button>
+      <button role="tab" data-tab="catalog" aria-selected="false">技・特性・持ち物</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 図鑑 ============ -->
+  <section id="tab-dex" class="tab-panel">
+    <div class="dex-layout">
+      <aside class="filters card" aria-label="絞り込み">
+        <div class="filters-head">
+          <h2>検索・絞り込み</h2>
+          <button id="resetFilters" class="btn ghost small">リセット</button>
+        </div>
+
+        <label class="field">
+          <span>名前・図鑑No.・英名</span>
+          <input id="fSearch" type="search" placeholder="例: ガブリアス / がぶ / 445 / Garchomp" autocomplete="off">
+        </label>
+
+        <div class="field-row">
+          <label class="field"><span>タイプ1</span><select id="fType1"></select></label>
+          <label class="field"><span>タイプ2</span><select id="fType2"></select></label>
+        </div>
+        <label class="field"><span>タイプの条件</span>
+          <select id="fTypeMode">
+            <option value="any">どちらかを含む</option>
+            <option value="all">両方を含む（複合タイプ）</option>
+            <option value="exact">この組み合わせちょうど</option>
+            <option value="single">単タイプのみ</option>
+            <option value="dual">複合タイプのみ</option>
+          </select>
+        </label>
+
+        <label class="field"><span>特性</span>
+          <input id="fAbility" list="abilityList" placeholder="例: いかく" autocomplete="off">
+          <datalist id="abilityList"></datalist>
+        </label>
+        <label class="field"><span>覚える技</span>
+          <input id="fMove" list="moveList" placeholder="例: じしん" autocomplete="off">
+          <datalist id="moveList"></datalist>
+        </label>
+        <label class="field"><span>覚える技のタイプ</span><select id="fMoveType"></select></label>
+
+        <div class="field-row">
+          <label class="field"><span>姿</span>
+            <select id="fForm">
+              <option value="all">すべて</option>
+              <option value="base">通常の姿</option>
+              <option value="mega">メガシンカ</option>
+            </select>
+          </label>
+          <label class="field"><span>世代</span><select id="fGen"></select></label>
+        </div>
+
+        <div class="field-row">
+          <label class="field"><span>弱点のタイプ</span><select id="fWeak"></select></label>
+          <label class="field"><span>半減・無効のタイプ</span><select id="fResist"></select></label>
+        </div>
+
+        <fieldset class="stat-filters">
+          <legend>種族値の下限（0で無効）</legend>
+          <div id="statFilterRows"></div>
+          <label class="field inline"><span>合計</span>
+            <input id="fTotalMin" type="number" min="0" max="800" step="10" value="0">
+            <span class="tilde">〜</span>
+            <input id="fTotalMax" type="number" min="0" max="800" step="10" value="800">
+          </label>
+        </fieldset>
+
+        <div class="field-row">
+          <label class="field"><span>並び替え</span><select id="fSort"></select></label>
+          <label class="field"><span>順序</span>
+            <select id="fSortDir">
+              <option value="asc">小さい順</option>
+              <option value="desc">大きい順</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="check"><input id="fFavOnly" type="checkbox"> お気に入りのみ</label>
+        <label class="check"><input id="fHiddenAbility" type="checkbox"> 隠れ特性を持つ</label>
+      </aside>
+
+      <div class="dex-main">
+        <div class="results-bar card">
+          <p><strong id="resultCount">0</strong> 件</p>
+          <div class="view-toggle" role="group" aria-label="表示形式">
+            <button id="viewGrid" class="btn small" aria-pressed="true">カード</button>
+            <button id="viewList" class="btn small" aria-pressed="false">リスト</button>
+          </div>
+        </div>
+        <div id="compareBar" class="compare-bar card" hidden></div>
+        <div id="results" class="results grid"></div>
+        <p id="noResults" class="empty" hidden>条件に合うポケモンがいません。絞り込みを緩めてみてください。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 対戦 ============ -->
+  <section id="tab-battle" class="tab-panel" hidden>
+    <div class="battle-layout">
+      <div id="configA"></div>
+      <div class="battle-center">
+        <div class="card field-card">
+          <h2>場の状態</h2>
+          <div class="field-row">
+            <label class="field"><span>天気</span>
+              <select id="fieldWeather">
+                <option value="">なし</option>
+                <option value="sun">にほんばれ</option>
+                <option value="rain">あめ</option>
+                <option value="sand">すなあらし</option>
+                <option value="snow">ゆき</option>
+              </select>
+            </label>
+            <label class="field"><span>フィールド</span>
+              <select id="fieldTerrain">
+                <option value="">なし</option>
+                <option value="electric">エレキフィールド</option>
+                <option value="grassy">グラスフィールド</option>
+                <option value="misty">ミストフィールド</option>
+                <option value="psychic">サイコフィールド</option>
+              </select>
+            </label>
+          </div>
+          <label class="check"><input id="fieldTrickRoom" type="checkbox"> トリックルーム</label>
+          <div class="field-row">
+            <label class="check"><input id="fieldTailwindA" type="checkbox"> A側おいかぜ</label>
+            <label class="check"><input id="fieldTailwindB" type="checkbox"> B側おいかぜ</label>
+          </div>
+          <div class="field-row">
+            <label class="check"><input id="fieldReflectA" type="checkbox"> A側リフレクター</label>
+            <label class="check"><input id="fieldReflectB" type="checkbox"> B側リフレクター</label>
+          </div>
+          <div class="field-row">
+            <label class="check"><input id="fieldLightA" type="checkbox"> A側ひかりのかべ</label>
+            <label class="check"><input id="fieldLightB" type="checkbox"> B側ひかりのかべ</label>
+          </div>
+          <label class="check"><input id="battleSeedFixed" type="checkbox"> 乱数を固定する（再現用）</label>
+        </div>
+
+        <div class="card arena-card">
+          <div id="arena"></div>
+          <div class="battle-controls">
+            <button id="btnStep" class="btn primary">1ターン進める</button>
+            <button id="btnAuto" class="btn">自動対戦</button>
+            <button id="btnResetBattle" class="btn ghost">リセット</button>
+          </div>
+          <p class="hint">各側の「使う技」で技を選んでから1ターン進めます。「自動」は両側ともAIが技を選びます。</p>
+        </div>
+
+        <div class="card">
+          <h2>ダメージ目安（現在の設定）</h2>
+          <div id="damagePreview"></div>
+        </div>
+
+        <div class="card">
+          <h2>バトルログ</h2>
+          <ol id="battleLog" class="battle-log"></ol>
+        </div>
+      </div>
+      <div id="configB"></div>
+    </div>
+  </section>
+
+  <!-- ============ カタログ ============ -->
+  <section id="tab-catalog" class="tab-panel" hidden>
+    <div class="catalog-layout">
+      <div class="card">
+        <h2>技一覧</h2>
+        <div class="catalog-filters">
+          <input id="cMoveSearch" type="search" placeholder="技名で検索">
+          <select id="cMoveType"></select>
+          <select id="cMoveCategory">
+            <option value="">分類すべて</option>
+            <option value="Physical">物理</option>
+            <option value="Special">特殊</option>
+            <option value="Status">変化</option>
+          </select>
+          <label class="field inline"><span>威力</span><input id="cMovePowerMin" type="number" min="0" max="300" value="0"><span class="tilde">以上</span></label>
+          <label class="check"><input id="cMovePriority" type="checkbox"> 先制技のみ</label>
+        </div>
+        <p class="hint" id="cMoveCount"></p>
+        <div class="table-wrap"><table id="moveTable" class="data-table"></table></div>
+      </div>
+      <div class="card">
+        <h2>特性一覧</h2>
+        <div class="catalog-filters">
+          <input id="cAbilitySearch" type="search" placeholder="特性名で検索">
+        </div>
+        <p class="hint" id="cAbilityCount"></p>
+        <div class="table-wrap"><table id="abilityTable" class="data-table"></table></div>
+      </div>
+      <div class="card">
+        <h2>持ち物一覧</h2>
+        <div class="catalog-filters">
+          <input id="cItemSearch" type="search" placeholder="持ち物名で検索">
+          <label class="check"><input id="cItemMega" type="checkbox"> メガストーンのみ</label>
+        </div>
+        <p class="hint" id="cItemCount"></p>
+        <div class="table-wrap"><table id="itemTable" class="data-table"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card card">
+    <button class="modal-close btn ghost small" data-close aria-label="閉じる">✕</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>非公式ファンメイドツールです。ポケモン・ポケモンチャンピオンズは任天堂・クリーチャーズ・ゲームフリークの商標です。</p>
+  <p id="dataNote"></p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

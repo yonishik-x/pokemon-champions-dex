@@ -1,0 +1,1 @@
+{"name":"pokemon-champions-dex","private":true,"scripts":{"build-data":"node tools/build-data.mjs","fetch-data":"node tools/build-data.mjs --fetch","test":"node --test tests/engine.test.mjs"},"type":"module"}
